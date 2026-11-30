@@ -71,16 +71,14 @@ let hogwarts = [
   },
 ];
 function houseOfGryffindor(array) {
-  for (const element of array) {
-    let { house, firstName, lastName } = element;
+  for (const { house, firstName, lastName } of array) {
     if (house === "Gryffindor") {
       console.log(`${firstName} ${lastName}`);
     }
   }
 }
 function teachersWithPets(array) {
-  for (const element of array) {
-    let { firstName, lastName, occupation, pet } = element;
+  for ({ firstName, lastName, occupation, pet } of array) {
     if (occupation === "Teacher" && pet !== null) {
       console.log(`${firstName} ${lastName}`);
     }
