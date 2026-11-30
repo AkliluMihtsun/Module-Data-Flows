@@ -10,8 +10,7 @@ let order = [
 function receipt(array) {
   let sum = 0;
   console.log("QTY".padEnd(8) + "ITEM".padEnd(21) + "TOTAL");
-  for (const element of array) {
-    let { itemName, quantity, unitPricePence } = element;
+  for (const { itemName, quantity, unitPricePence } of array) {
     console.log(
       `${quantity.toString().padEnd(8)}${itemName.padEnd(20)} ${((unitPricePence / 100) * quantity).toFixed(2)}`
     );
