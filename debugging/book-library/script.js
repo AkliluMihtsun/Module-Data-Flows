@@ -1,9 +1,15 @@
 const myLibrary = [];
 
-window.addEventListener("load", function () {
+function init() {
   populateStorage();
   render();
-});
+
+  bookForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    handleBookSubmit();
+  });
+}
+window.addEventListener("load", init);
 
 function populateStorage() {
   if (myLibrary.length === 0) {
@@ -23,38 +29,34 @@ const title = document.getElementById("title");
 const author = document.getElementById("author");
 const pages = document.getElementById("pages");
 const readCheckbox = document.getElementById("check");
+const bookForm = document.getElementById("book-form");
 
 //check the right input from forms and if its ok -> add the new book (object in array)
 //via Book function and start render function
 function handleBookSubmit() {
+  const pageNumber = Number(pages.value);
   if (
     title.value.trim() === "" ||
     author.value.trim() === "" ||
-    pages.value === "" //adding the author to be checked also
+    pages.value === "" || //adding the author to be checked also
+    !Number.isInteger(pageNumber) ||
+    pageNumber < 1 ||
+    pageNumber > 40000
   ) {
     alert("Please fill all fields!");
-    return false;
+    return;
   } else {
     const book = new Book(
       title.value.trim(),
       author.value.trim(),
-      Number(pages.value),
+      pageNumber,
       readCheckbox.checked
     );
     myLibrary.push(book);
     render();
-    title.value = "";
-    author.value = "";
-    pages.value = "";
-    readCheckbox.checked = false;
+    bookForm.reset();
   }
 }
-const bookForm = document.getElementById("book-form");
-
-bookForm.addEventListener("submit", function (event) {
-  event.preventDefault();
-  handleBookSubmit();
-});
 
 function Book(title, author, pages, isRead) {
   this.title = title;
@@ -65,14 +67,11 @@ function Book(title, author, pages, isRead) {
 
 function render() {
   const table = document.getElementById("display");
-  let rowsNumber = table.rows.length;
-  //delete old table
-  for (let n = rowsNumber - 1; n > 0; n--) {
-    table.deleteRow(n);
-  }
+  const tbody = table.querySelector("tbody");
+  tbody.innerHTML = "";
   //insert updated row and cells
   for (let i = 0; i < myLibrary.length; i++) {
-    const row = table.insertRow(-1);
+    const row = tbody.insertRow(-1);
     const titleCell = row.insertCell(0);
     const authorCell = row.insertCell(1);
     const pagesCell = row.insertCell(2);
@@ -103,9 +102,10 @@ function render() {
     delButton.innerHTML = "Delete";
 
     delButton.addEventListener("click", function () {
-      alert(`You've deleted title: ${myLibrary[i].title}`);
+      const deletedBook = myLibrary[i];
       myLibrary.splice(i, 1);
       render();
+      alert(`You've deleted title: ${deletedBook.title}`);
     });
   }
 }
